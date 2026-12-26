@@ -108,3 +108,4 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 
 - `LICENSE` stays: the project started from JetBrains' Apache-licensed plugin template, and README.md links to it.
 - The file list in SETUP.md is incomplete. The table in README.md is the current one.
+- `marketing/screenshots` (1280x800 PNGs) and `marketing/video/simsforce-demo.mp4` are Marketplace assets built from the real color schemes and UI labels, not live IDE captures.

@@ -14,7 +14,7 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 | `./gradlew test --tests '*SfNewTest'` | One test class |
 | `./gradlew runIde` | Test IDE with the plugin |
 | `./gradlew verifyPlugin` | Compatibility check with released IDEs 262+. Not part of the usual check |
-| `CERTIFICATE_CHAIN="$(cat ~/.simsforce-signing/chain.crt)" PRIVATE_KEY="$(cat ~/.simsforce-signing/private.pem)" ./gradlew signPlugin` | Sign the ZIP for Marketplace; run `verifyPluginSignature` as a separate command (Gradle rejects both in one invocation) |
+| `CERTIFICATE_CHAIN="$(cat ~/.simsforce-signing/chain.crt)" PRIVATE_KEY="$(cat ~/.simsforce-signing/private_encrypted.pem)" PRIVATE_KEY_PASSWORD="$(cat ~/.simsforce-signing/passphrase.txt)" ./gradlew signPlugin` | Sign the ZIP for Marketplace; run `verifyPluginSignature` as a separate command (Gradle rejects both in one invocation) |
 
 - A full run takes 1 to 5 minutes, depending on free memory. Run it in the background.
 - Do not run two Gradle test runs at once: they share one IDE sandbox in `.intellijPlatform`.

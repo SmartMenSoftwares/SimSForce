@@ -1,8 +1,23 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/SmartMenSoftwares/SimSForce">
     <id>com.simsforce.sftools</id>
     <name>SimSForce</name>
-    <vendor>SimSForce</vendor>
-    <description>Right-click Salesforce CLI actions (create, deploy, retrieve, compare, delete, run tests, switch org, login) and Apex syntax highlighting.</description>
+    <vendor email="salesforce@smartmensoftwares.onmicrosoft.com" url="https://github.com/SmartMenSoftwares">SimSForce</vendor>
+    <description><![CDATA[
+SimSForce adds Salesforce CLI actions, Apex highlighting, and Go to Declaration to IntelliJ IDEA.
+<ul>
+  <li>Right-click menu: create Apex classes, test classes, triggers, Lightning Web Components, Aura components, Visualforce pages and SOQL queries; deploy, retrieve, diff, run tests, delete, and run anonymous Apex</li>
+  <li>Active org selector in the status bar with org search, switching, and browser login</li>
+  <li>Apex and SOQL syntax highlighting with customizable light and dark color schemes</li>
+  <li>Go to Declaration for Apex classes and members, custom objects and fields, and LWC template expressions and imports</li>
+  <li>LWC, Aura, Visualforce and email template support, plus GitHub workflow highlighting</li>
+</ul>
+Requires IntelliJ IDEA 2026.2 or later and the Salesforce CLI (<code>sf</code>).
+]]></description>
+    <change-notes><![CDATA[
+<ul>
+  <li>Initial release: Salesforce CLI actions, active org status bar, Apex and SOQL highlighting, Go to Declaration, LWC/Aura/Visualforce support, and GitHub workflow highlighting.</li>
+</ul>
+]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.xml</depends>

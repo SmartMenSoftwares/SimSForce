@@ -13,7 +13,8 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 | `./gradlew test buildPlugin --parallel` | All tests plus the zip, in one pass. The usual check before handing over |
 | `./gradlew test --tests '*SfNewTest'` | One test class |
 | `./gradlew runIde` | Test IDE with the plugin |
-| `./gradlew verifyPlugin` | Compatibility check with other IDE versions. Not part of the usual check |
+| `./gradlew verifyPlugin` | Compatibility check with released IDEs 262+. Not part of the usual check |
+| `CERTIFICATE_CHAIN="$(cat ~/.simsforce-signing/chain.crt)" PRIVATE_KEY="$(cat ~/.simsforce-signing/private.pem)" ./gradlew signPlugin` | Sign the ZIP for Marketplace; run `verifyPluginSignature` as a separate command (Gradle rejects both in one invocation) |
 
 - A full run takes 1 to 5 minutes, depending on free memory. Run it in the background.
 - Do not run two Gradle test runs at once: they share one IDE sandbox in `.intellijPlatform`.
@@ -101,6 +102,7 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 - Status bar widgets need `order="first, after <previous id>"` to stay next to the org name.
 - LWC names used only in a template look unused to the IDE. `LwcUnusedMemberSuppressor` handles that.
 - Text injected from YAML must have its indentation removed, or heredocs break.
+- Plugin Verifier 1.411 cannot resolve 2026.3's `com.intellij.modules.xml` pluginAlias (the XML classes live in the bundled `com.intellij.xml` plugin); `verifier-ignored-problems.txt` ignores only that cascade of false positives. Signing keys live in `~/.simsforce-signing`, outside the repo.
 
 ## Other files
 

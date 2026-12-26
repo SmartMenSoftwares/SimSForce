@@ -1,0 +1,3 @@
+.*dependency on plugin 'com\.intellij\.modules\.xml' declared in content module 'intellij\.spellchecker\.xml'.*
+.*access to unresolved class com\.intellij\.javaee\.(ResourceRegistrar|StandardResourceProvider).*
+.*Package 'com\.intellij\.psi\.xml' is not found.*

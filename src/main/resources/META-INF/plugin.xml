@@ -1,7 +1,7 @@
 <idea-plugin url="https://github.com/SmartMenSoftwares/SimSForce">
     <id>com.simsforce.sftools</id>
     <name>SimSForce</name>
-    <vendor email="salesforce@smartmensoftwares.onmicrosoft.com" url="https://github.com/SmartMenSoftwares">SimSForce</vendor>
+    <vendor url="https://github.com/SmartMenSoftwares">SimSForce</vendor>
     <description><![CDATA[
 SimSForce adds Salesforce CLI actions, Apex highlighting, and Go to Declaration to IntelliJ IDEA.
 <ul>

@@ -1,0 +1,96 @@
+<idea-plugin>
+    <id>com.simsforce.sftools</id>
+    <name>SimSForce</name>
+    <vendor>SimSForce</vendor>
+    <description>Right-click Salesforce CLI actions (create, deploy, retrieve, compare, delete, run tests, switch org, login) and Apex syntax highlighting.</description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.xml</depends>
+    <!-- GitHub workflows -->
+    <depends optional="true" config-file="sftools-yaml.xml">org.jetbrains.plugins.yaml</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Salesforce" anchor="bottom"
+                    factoryClass="com.simsforce.sftools.SfToolWindowFactory"/>
+        <standardResourceProvider implementation="com.simsforce.sftools.SalesforceNamespaceProvider"/>
+        <!-- LWC templates: event handlers and styles are parsed as JavaScript and CSS inside the HTML -->
+        <lang.inspectionSuppressor language="HTML" implementationClass="com.simsforce.sftools.LwcInspectionSuppressor"/>
+        <lang.inspectionSuppressor language="JavaScript" implementationClass="com.simsforce.sftools.LwcInspectionSuppressor"/>
+        <lang.inspectionSuppressor language="CSS" implementationClass="com.simsforce.sftools.LwcInspectionSuppressor"/>
+        <!-- Component classes: members that only the HTML template uses are not "unused" -->
+        <lang.inspectionSuppressor language="JavaScript" implementationClass="com.simsforce.sftools.LwcUnusedMemberSuppressor"/>
+        <highlightErrorFilter implementation="com.simsforce.sftools.LwcErrorFilter"/>
+        <gotoDeclarationHandler implementation="com.simsforce.sftools.LwcGotoDeclarationHandler"/>
+        <!-- First, because the IDE would stop at the import line --> 
+        <gotoDeclarationHandler order="first" implementation="com.simsforce.sftools.LwcImportGotoDeclarationHandler"/>
+        <!-- Aura, Visualforce and email templates: HTML with Salesforce tags and {!expressions} -->
+        <fileType name="HTML" extensions="cmp;app;evt;intf;design;auradoc;tokens;page;component;email"/>
+        <lang.inspectionSuppressor language="HTML" implementationClass="com.simsforce.sftools.SalesforceMarkupSuppressor"/>
+        <lang.inspectionSuppressor language="JavaScript" implementationClass="com.simsforce.sftools.SalesforceMarkupSuppressor"/>
+        <lang.inspectionSuppressor language="CSS" implementationClass="com.simsforce.sftools.SalesforceMarkupSuppressor"/>
+        <highlightErrorFilter implementation="com.simsforce.sftools.SalesforceMarkupErrorFilter"/>
+        <annotator language="HTML" implementationClass="com.simsforce.sftools.SalesforceExpressionAnnotator"/>
+        <!-- Sticky, because the plugin closes them itself: finished ones after 30 seconds, running ones when the action ends -->
+        <notificationGroup id="Salesforce" displayType="STICKY_BALLOON"/>
+        <notificationGroup id="Salesforce Running" displayType="STICKY_BALLOON" isLogByDefault="false"/>
+        <statusBarWidgetFactory id="SfTools.ActiveOrg" order="first"
+                                implementation="com.simsforce.sftools.ActiveOrgWidgetFactory"/>
+        <statusBarWidgetFactory id="SfTools.OpenOrg" order="first, after SfTools.ActiveOrg"
+                                implementation="com.simsforce.sftools.OpenOrgWidgetFactory"/>
+        <statusBarWidgetFactory id="SfTools.New" order="first, after SfTools.OpenOrg"
+                                implementation="com.simsforce.sftools.NewWidgetFactory"/>
+
+        <!-- Apex syntax highlighting -->
+        <fileType name="Apex" language="Apex" extensions="cls;trigger;apex" fieldName="INSTANCE"
+                  implementationClass="com.simsforce.sftools.apex.ApexFileType"/>
+        <lang.parserDefinition language="Apex"
+                               implementationClass="com.simsforce.sftools.apex.ApexParserDefinition"/>
+        <!-- A dialect of Apex, which the other Apex extensions here also apply to -->
+        <fileType name="Salesforce SOQL" language="SalesforceSOQL" extensions="soql" fieldName="INSTANCE"
+                  implementationClass="com.simsforce.sftools.apex.SoqlFileType"/>
+        <lang.parserDefinition language="SalesforceSOQL"
+                               implementationClass="com.simsforce.sftools.apex.SoqlParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Apex"
+                                       implementationClass="com.simsforce.sftools.apex.ApexSyntaxHighlighterFactory"/>
+        <lang.commenter language="Apex" implementationClass="com.simsforce.sftools.apex.ApexCommenter"/>
+        <annotator language="Apex" implementationClass="com.simsforce.sftools.apex.ApexContextAnnotator"/>
+        <gotoDeclarationHandler implementation="com.simsforce.sftools.apex.ApexGotoDeclarationHandler"/>
+        <additionalTextAttributes scheme="Darcula" file="colorSchemes/ApexDark.xml"/>
+        <additionalTextAttributes scheme="Default" file="colorSchemes/ApexLight.xml"/>
+        <colorSettingsPage implementation="com.simsforce.sftools.apex.ApexColorSettingsPage"/>
+    </extensions>
+
+    <actions>
+        <!-- Not a popup group, so the items appear directly in the right-click menu -->
+        <group id="SfTools.Menu" popup="false">
+            <separator/>
+            <!-- Also opened from the status bar -->
+            <group id="SfTools.New" text="SF: New" popup="true">
+                <action id="SfTools.New.ApexClass" class="com.simsforce.sftools.NewApexClassAction" text="Apex Class..."/>
+                <action id="SfTools.New.ApexTest" class="com.simsforce.sftools.NewApexTestAction" text="Apex Test Class..."/>
+                <action id="SfTools.New.Trigger" class="com.simsforce.sftools.NewTriggerAction" text="Apex Trigger..."/>
+                <action id="SfTools.New.Lwc" class="com.simsforce.sftools.NewLwcAction" text="Lightning Web Component..."/>
+                <action id="SfTools.New.Aura" class="com.simsforce.sftools.NewAuraAction" text="Aura Component..."/>
+                <action id="SfTools.New.Page" class="com.simsforce.sftools.NewPageAction" text="Visualforce Page..."/>
+                <action id="SfTools.New.VfComponent" class="com.simsforce.sftools.NewVfComponentAction" text="Visualforce Component..."/>
+                <action id="SfTools.New.Query" class="com.simsforce.sftools.NewQueryAction" text="SOQL Query..."/>
+                <separator/>
+                <action id="SfTools.ExecuteAnonymous" class="com.simsforce.sftools.ExecuteAnonymousAction" text="Execute Anonymous..."/>
+                <separator/>
+                <action id="SfTools.New.Project" class="com.simsforce.sftools.NewProjectAction" text="Salesforce Project..."/>
+            </group>
+            <action id="SfTools.Execute"  class="com.simsforce.sftools.ExecuteFileAction" text="SF: Execute"/>
+            <action id="SfTools.Deploy"   class="com.simsforce.sftools.DeployAction"   text="SF: Deploy"/>
+            <action id="SfTools.Retrieve" class="com.simsforce.sftools.RetrieveAction" text="SF: Retrieve"/>
+            <action id="SfTools.Diff"     class="com.simsforce.sftools.DiffAction"     text="SF: Diff"/>
+            <action id="SfTools.RunTest"  class="com.simsforce.sftools.RunTestAction"  text="SF: Run Test"/>
+            <action id="SfTools.Delete"   class="com.simsforce.sftools.DeleteAction"   text="SF: Delete"/>
+
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </group>
+        <!-- Not in a menu: the status bar items cover them. Registered so they can have keyboard shortcuts. -->
+        <action id="SfTools.Open"   class="com.simsforce.sftools.OpenAction"      text="SF: Open"/>
+        <action id="SfTools.Switch" class="com.simsforce.sftools.SwitchOrgAction" text="SF: Switch Org"/>
+    </actions>
+</idea-plugin>

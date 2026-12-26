@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+    <option name="APEX_KEYWORD"><value><option name="FOREGROUND" value="569CD6"/></value></option>
+    <option name="APEX_CONTROL"><value><option name="FOREGROUND" value="C586C0"/></value></option>
+    <option name="APEX_TYPE"><value><option name="FOREGROUND" value="569CD6"/></value></option>
+    <option name="APEX_COLLECTION"><value><option name="FOREGROUND" value="D7BA7D"/></value></option>
+    <option name="APEX_DML"><value><option name="FOREGROUND" value="C586C0"/></value></option>
+    <option name="APEX_SOQL"><value><option name="FOREGROUND" value="D4D4D4"/></value></option>
+    <option name="APEX_PLATFORM"><value><option name="FOREGROUND" value="4EC9B0"/></value></option>
+    <option name="APEX_CLASS_NAME"><value><option name="FOREGROUND" value="4EC9B0"/></value></option>
+    <option name="APEX_CUSTOM_OBJECT"><value><option name="FOREGROUND" value="4EC9B0"/></value></option>
+    <option name="APEX_FIELD"><value><option name="FOREGROUND" value="4FC1FF"/></value></option>
+    <option name="APEX_QUERY_FIELD"><value><option name="FOREGROUND" value="569CD6"/></value></option>
+    <option name="APEX_METHOD_CALL"><value><option name="FOREGROUND" value="DCDCAA"/></value></option>
+    <option name="APEX_IDENTIFIER"><value><option name="FOREGROUND" value="9CDCFE"/></value></option>
+    <option name="APEX_LITERAL"><value><option name="FOREGROUND" value="569CD6"/></value></option>
+    <option name="APEX_CONSTANT"><value><option name="FOREGROUND" value="B5CEA8"/></value></option>
+    <option name="APEX_STRING"><value><option name="FOREGROUND" value="CE9178"/></value></option>
+    <option name="APEX_NUMBER"><value><option name="FOREGROUND" value="B5CEA8"/></value></option>
+    <option name="APEX_LINE_COMMENT"><value><option name="FOREGROUND" value="6A9955"/></value></option>
+    <option name="APEX_BLOCK_COMMENT"><value><option name="FOREGROUND" value="6A9955"/></value></option>
+</list>

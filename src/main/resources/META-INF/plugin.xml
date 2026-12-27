@@ -15,6 +15,7 @@ Requires IntelliJ IDEA 2026.2 or later and the Salesforce CLI (<code>sf</code>).
 ]]></description>
     <change-notes><![CDATA[
 <ul>
+  <li>Fixed Go to Declaration for custom metadata types/records (<code>__mdt</code>).</li>
   <li>Updated plugin icon for clearer Marketplace/IDE display.</li>
   <li>Initial release: Salesforce CLI actions, active org status bar, Apex and SOQL highlighting, Go to Declaration, LWC/Aura/Visualforce support, and GitHub workflow highlighting.</li>
 </ul>

@@ -286,7 +286,10 @@ object ApexResolver {
         val afterDot = outline.text(index - 1) == "."
         val name = outline.text(index)!!.replace(Regex("__r$", RegexOption.IGNORE_CASE), "__c")
 
-        if (!afterDot) objectFiles(file, name).takeIf { it.isNotEmpty() }?.let { return it }
+        if (!afterDot) {
+            objectFiles(file, name).takeIf { it.isNotEmpty() }?.let { return it }
+            customMetadataRecords(file, name).takeIf { it.isNotEmpty() }?.let { return it }
+        }
 
         val fields = projectFiles(file, "$name.field-meta.xml")
         val owner = when {
@@ -296,8 +299,13 @@ object ApexResolver {
             outline.text(index + 1) == "=" -> constructedObject(outline, index)
             else -> null
         }
-        return fields.filter { owner == null || it.virtualFile?.parent?.parent?.name.equals(owner, ignoreCase = true) }
-            .ifEmpty { if (afterDot) objectFiles(file, name) else emptyList() } // Schema.SObjectType.Foo__c
+        val fieldMatches = fields.filter { owner == null || it.virtualFile?.parent?.parent?.name.equals(owner, ignoreCase = true) }
+        if (fieldMatches.isNotEmpty()) return fieldMatches
+        if (afterDot) {
+            objectFiles(file, name).takeIf { it.isNotEmpty() }?.let { return it }
+            customMetadataRecords(file, name).takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return objectFiles(file, name).ifEmpty { customMetadataRecords(file, name) }
     }
 
     /** The object type of the expression before the dot, or null when it is not known. */
@@ -326,6 +334,48 @@ object ApexResolver {
     }
 
     private fun objectFiles(from: PsiFile, name: String) = projectFiles(from, "$name.object-meta.xml")
+
+    /** Custom metadata type/record files for __mdt names (objects/...__mdt.object-meta.xml or customMetadata/...md-meta.xml). */
+    private fun customMetadataRecords(from: PsiFile, name: String): List<PsiElement> {
+        if (!name.endsWith("__mdt", ignoreCase = true)) return emptyList()
+        val project = from.project
+        val scope = GlobalSearchScope.projectScope(project)
+        val manager = PsiManager.getInstance(project)
+        val out = linkedSetOf<PsiFile>()
+
+        fun add(vf: VirtualFile) {
+            if (TOOL_FOLDERS.any { it in vf.path }) return
+            manager.findFile(vf)?.let { out += it }
+        }
+
+        // Type definition can also live as <name>.md-meta.xml in some layouts.
+        for (vf in FilenameIndex.getVirtualFilesByName("$name.md-meta.xml", false, scope)) add(vf)
+
+        // Records live as customMetadata/<Type>.<Record>.md-meta.xml.
+        val prefix = "$name."
+        for (root in com.intellij.openapi.roots.ProjectRootManager.getInstance(project).contentRoots) {
+            collectMdtRecords(root, prefix, out, manager)
+        }
+        return out.toList()
+    }
+
+    private fun collectMdtRecords(root: VirtualFile, prefix: String, out: MutableSet<PsiFile>, manager: PsiManager) {
+        if (!root.isValid) return
+        val name = root.name
+        if (name.startsWith(".")) return
+        if (root.isDirectory) {
+            if (name == "customMetadata") {
+                for (child in root.children) {
+                    if (!child.isDirectory && child.name.startsWith(prefix, ignoreCase = true) && child.name.endsWith(".md-meta.xml", ignoreCase = true)) {
+                        if (TOOL_FOLDERS.any { it in child.path }) continue
+                        manager.findFile(child)?.let { out += it }
+                    }
+                }
+                return
+            }
+            for (child in root.children) collectMdtRecords(child, prefix, out, manager)
+        }
+    }
 
     /** Source files with this name, ignoring the copies that tools keep in hidden folders. */
     private fun projectFiles(from: PsiFile, name: String): List<PsiFile> =

@@ -27,11 +27,13 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 - `src/main/kotlin/com/simsforce/sftools`: features, one file each. `apex/`: Apex language, highlighting and navigation.
 - `src/main/resources/META-INF/plugin.xml`: every action, widget and extension is registered here. `sftools-yaml.xml` holds what needs the YAML plugin.
 - `src/test/kotlin`: one test class per feature, mostly `BasePlatformTestCase`.
-- Git repository with remote `https://github.com/SmartMenSoftwares/SimSForce.git` and no CI, so check remote history before overwriting or deleting.
+- Git repository with remote `https://github.com/SmartMenSoftwares/SimSForceJetBrains.git` and no CI, so check remote history before overwriting or deleting. Commit as `smartmensalesforce <salesforce@smartmensoftwares.onmicrosoft.com>` (set locally in `.git/config`; history was rewritten to this identity).
 
 ### How Apex support works
 
-`ApexLexer` (words and punctuation) -> `ApexOutline` (brackets, classes, members, variables, SOQL ranges) -> `ApexContextAnnotator` (colors that depend on context) and `ApexResolver` (Go to Declaration).
+`ApexLexer` (words and punctuation) -> `ApexOutline` (brackets, classes, members, variables, SOQL ranges) -> `ApexContextAnnotator` (colors that depend on context), `ApexResolver` (Go to Declaration) and `ApexCompletionContributor` (pattern-based completion).
+
+- `ApexStandardLibrary` loads bundled standard-Apex stubs from `src/main/resources/standardApex/` for completion when the project has no `.sfdx/tools/*/StandardApexLibrary` stubs (so users do not need VS Code).
 
 - The PSI tree is flat: one leaf per token, no expressions. Ask `ApexResolver.outline(file)`, which is cached per file, not the tree.
 - "index" always means a token index in the outline; "offset" is a position in the text.
@@ -50,6 +52,7 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 - Only files under a folder named `lwc` count. Tests need paths such as `lwc/myCard/myCard.html`.
 - `LwcTemplate`: accepts LWC syntax in HTML. Mistakes such as a misspelled directive must still be reported.
 - `LwcResolver`: from a name in a template to the class member. `LwcScript`: reads members, imports and exports from a script. `LwcModules`: finds the file behind an import and follows re-exports.
+- `MarkupCompletion` (`MarkupCompletionContributor`, registered for `language="HTML"`): SLDS classes in `class`/`styleClass` and `lightning-*`/`aura:*`/`apex:*`/`c-*`/`c:` tags plus LWC directives. Scoped to `LwcTemplate.contains` or `SalesforceMarkup.fileOf` (both LWC `.html` and Aura/Visualforce extensions); SLDS list lives in `Slds.classes`.
 
 ### How Aura, Visualforce and email files work
 
@@ -84,7 +87,7 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 - Menu actions extend `SfAction` and are named `SF: ...`. Menu order is checked by `MenuTest`.
 - Commands with output the user should see go through `Sf.run`, which shows the output in the Salesforce tool window and the running, completed and failed notifications. Pass a title and what it works on. Commands whose output is parsed use `Sf.commandLine` with `CapturingProcessHandler`, on a background thread; user actions among them show an `SfNotification` themselves, as SF: Diff does.
 - An action that needs an org reads `ActiveOrg.read(project)` and opens `OrgPicker` when there is none. Pass `--target-org` when a dialog has named the org.
-- Anything that deletes, or changes an org in a way the user might not expect, asks first with Cancel as the default.
+- Do not add confirmation dialogs for actions; run them directly. Exceptions (UI dialogs, not terminal): SF: Delete; Execute Anonymous “replace existing script?” and “clear history?”. (User preference; may change later.)
 - Apex and LWC scripts are read by code patterns (`ApexOutline`, `LwcScript`), not a full parser. The plugin does not depend on the JavaScript plugin's classes.
 - For each fix that hides or changes something, also test the case that must stay the same, as in `testMistakesAreStillReported`.
 - Icons are 16x16 SVGs in `resources/icons`; a `_dark` copy is used in dark themes.
@@ -101,8 +104,10 @@ On Windows use `.\gradlew.bat` in PowerShell, `./gradlew` in Git Bash.
 - `LwcImportGotoDeclarationHandler` has `order="first"`; otherwise the IDE's own handler stops at the import line.
 - Status bar widgets need `order="first, after <previous id>"` to stay next to the org name.
 - LWC names used only in a template look unused to the IDE. `LwcUnusedMemberSuppressor` handles that.
+- HTML completion's default prefix stops at `:` and sometimes `-` (`<aura:i` gives prefix `i`), and in `BasePlatformTestCase` a single matching variant is auto-inserted so `lookupElementStrings` is null and `completeBasic()` returns null/empty. `MarkupCompletionContributor` sets its own `PlainPrefixMatcher` and `InsertHandler` to avoid doubled `lwc:`/`aura:` prefixes; test insertion text, not just `lookupElementStrings`.
 - Text injected from YAML must have its indentation removed, or heredocs break.
 - Plugin Verifier 1.411 cannot resolve 2026.3's `com.intellij.modules.xml` pluginAlias (the XML classes live in the bundled `com.intellij.xml` plugin); `verifier-ignored-problems.txt` ignores only that cascade of false positives. Signing keys live in `~/.simsforce-signing`, outside the repo.
+- Pushing a large pack over HTTPS with git 2.41 fails with `RPC failed; HTTP 400` (chunked request rejected by GitHub-Babel); pass `-c http.postBuffer=524288000` to `git push`.
 
 ## Other files
 
